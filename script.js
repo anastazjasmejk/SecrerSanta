@@ -1,5 +1,5 @@
 
-const names = ["apple", "orange", "banana", "lemon"];
+const names = ["лимон", "гранат", "банан", "яблоко"];
 
 let pairs = JSON.parse(
     localStorage.getItem("santaPairs")
