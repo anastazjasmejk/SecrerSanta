@@ -1,21 +1,109 @@
 
-const names = ["лимон", "гранат", "банан", "яблоко"];
+const names = ["Настя", "Катя", "Наташа", "Лиза"];
+
+// Загружаем сохранённые данные
+let registrations = JSON.parse(
+    localStorage.getItem("secretRegistrations")
+) || {};
 
 let pairs = JSON.parse(
-    localStorage.getItem("santaPairs")
-);
+    localStorage.getItem("secretPairs")
+) || {};
 
 let used = JSON.parse(
-    localStorage.getItem("santaUsed")
+    localStorage.getItem("secretUsed")
 ) || [];
 
-const person = document.getElementById("person");
-const result = document.getElementById("result");
+// Элементы страницы
+const registration = document.getElementById("registration");
+const lottery = document.getElementById("lottery");
+
+const regName = document.getElementById("regName");
+const regFruit = document.getElementById("regFruit");
+const regMessage = document.getElementById("regMessage");
+const regCounter = document.getElementById("regCounter");
+
+const drawName = document.getElementById("drawName");
 const drawButton = document.getElementById("drawButton");
 const hideButton = document.getElementById("hideButton");
-const counter = document.getElementById("counter");
+const drawCounter = document.getElementById("drawCounter");
+const result = document.getElementById("result");
 
-// Случайное распределение имён
+// Сохранение данных
+function saveData() {
+    localStorage.setItem(
+        "secretRegistrations",
+        JSON.stringify(registrations)
+    );
+
+    localStorage.setItem(
+        "secretPairs",
+        JSON.stringify(pairs)
+    );
+
+    localStorage.setItem(
+        "secretUsed",
+        JSON.stringify(used)
+    );
+}
+
+// Заполнение списка имён
+function fillNames(select, excluded) {
+    select.innerHTML =
+        '<option value="">Выбрать имя</option>';
+
+    names.forEach(name => {
+        if (!excluded.includes(name)) {
+            const option = document.createElement("option");
+
+            option.value = name;
+            option.textContent = name;
+
+            select.appendChild(option);
+        }
+    });
+}
+
+// ЭТАП 1: регистрация подарка
+function registerGift() {
+    const name = regName.value;
+    const fruit = regFruit.value;
+
+    if (!name || !fruit) {
+        alert("Выбери своё имя и фрукт!");
+        return;
+    }
+
+    if (registrations[name]) {
+        alert("Ты уже зарегистрировала подарок!");
+        return;
+    }
+
+    if (Object.values(registrations).includes(fruit)) {
+        alert("Этот фрукт уже зарегистрирован!");
+        return;
+    }
+
+    registrations[name] = fruit;
+
+    saveData();
+
+    // Скрываем введённую информацию
+    regName.value = "";
+    regFruit.value = "";
+
+    regMessage.textContent =
+        "Подарок зарегистрирован! Передай телефон следующей.";
+
+    // Когда все зарегистрировались
+    if (Object.keys(registrations).length === names.length) {
+        generatePairs();
+    }
+
+    updatePage();
+}
+
+// Случайное распределение подарков
 function generatePairs() {
     let shuffled;
 
@@ -33,18 +121,18 @@ function generatePairs() {
         names.some((name, i) => name === shuffled[i])
     );
 
-    pairs = Object.fromEntries(
-        names.map((name, i) => [name, shuffled[i]])
-    );
+    pairs = {};
 
-    localStorage.setItem(
-        "santaPairs", JSON.stringify(pairs)
-    );
+    names.forEach((name, i) => {
+        pairs[name] = registrations[shuffled[i]];
+    });
+
+    saveData();
 }
 
-// Показать результат
+// ЭТАП 2: показать подарок
 function showGift() {
-    const name = person.value;
+    const name = drawName.value;
 
     if (!name) {
         alert("Сначала выбери своё имя!");
@@ -55,69 +143,99 @@ function showGift() {
         return;
     }
 
+    if (!pairs[name]) {
+        return;
+    }
+
     result.textContent =
-        "Ты даришь подарок: " + pairs[name] + " 🎁";
+        "Тебе достался подарок:\n" + pairs[name];
 
     used.push(name);
 
-    localStorage.setItem(
-        "santaUsed", JSON.stringify(used)
-    );
+    saveData();
 
-    person.disabled = true;
-    drawButton.disabled = true;
+    drawName.disabled = true;
+    drawButton.hidden = true;
     hideButton.hidden = false;
+
+    drawCounter.textContent =
+        "Получили результат: " + used.length + " из 4";
 }
 
 // Скрыть результат
 function hideGift() {
     result.textContent = "";
+
     hideButton.hidden = true;
+    drawButton.hidden = false;
 
-    updateGame();
+    updatePage();
 }
 
-// Обновить список участников
-function updateGame() {
-    for (const option of person.options) {
-        option.disabled = used.includes(option.value);
-    }
+// Обновление страницы
+function updatePage() {
+    const registeredNames = Object.keys(registrations);
 
-    person.value = "";
-    person.disabled = used.length === names.length;
-    drawButton.disabled = used.length === names.length;
+    // Если зарегистрировались не все
+    if (registeredNames.length < names.length) {
+        registration.hidden = false;
+        lottery.hidden = true;
 
-    counter.textContent =
-        "Прошли жеребьёвку: " + used.length + " из 4";
+        fillNames(regName, registeredNames);
 
-    if (used.length === names.length) {
-        result.textContent =
-            "Все подарки распределены! 🎄";
+        regCounter.textContent =
+            "Зарегистрировано: " +
+            registeredNames.length + " из 4";
+
+    } else {
+        // Все подарки зарегистрированы
+        registration.hidden = true;
+        lottery.hidden = false;
+
+        fillNames(drawName, used);
+
+        drawName.disabled = false;
+        drawButton.disabled = false;
+
+        drawCounter.textContent =
+            "Получили результат: " +
+            used.length + " из 4";
+
+        // Все получили подарки
+        if (used.length === names.length) {
+            result.textContent =
+                "Все подарки распределены! 🎉";
+
+            drawName.hidden = true;
+            drawButton.hidden = true;
+        }
     }
 }
 
-// Начать новую жеребьёвку
+// Полный сброс игры
 function resetGame() {
     const answer = confirm(
-        "Начать новую жеребьёвку? Старые результаты будут удалены."
+        "Удалить все результаты и начать заново?"
     );
 
     if (!answer) {
         return;
     }
 
-    used = [];
+    localStorage.removeItem("secretRegistrations");
+    localStorage.removeItem("secretPairs");
+    localStorage.removeItem("secretUsed");
 
-    localStorage.removeItem("santaPairs");
-    localStorage.removeItem("santaUsed");
+    location.reload();
+}
 
+// Восстановление жеребьёвки при необходимости
+if (
+    Object.keys(registrations).length === names.length &&
+    Object.keys(pairs).length !== names.length
+) {
     generatePairs();
-    hideGift();
 }
 
 // Запуск программы
-if (!pairs) {
-    generatePairs();
-}
-
-updateGame();
+updatePage();

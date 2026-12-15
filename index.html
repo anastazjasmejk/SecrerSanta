@@ -11,34 +11,72 @@
 <body>
 
     <div class="card">
+
         <h1>🎁 Тайный Санта</h1>
         <p>Четыре человека — четыре подарка</p>
 
-        <p>Выбери своё имя:</p>
+        <!-- Этап 1: регистрация -->
 
-        <select id="person">
-            <option value="">Выбрать имя</option>
-            <option value="Настя">Настя</option>
-            <option value="Катя">Катя</option>
-            <option value="Наташа">Наташа</option>
-            <option value="Лиза">Лиза</option>
-        </select>
+        <section id="registration">
 
-        <button id="drawButton" onclick="showGift()">
-            Узнать, кому я дарю подарок
-        </button>
+            <h2>Регистрация подарка</h2>
 
-        <p id="result"></p>
+            <p>
+                Выбери своё имя и фрукт,
+                которым подписан твой подарок.
+            </p>
 
-        <button id="hideButton" onclick="hideGift()" hidden>
-            Скрыть результат
-        </button>
+            <label for="regName">Твоё имя</label>
 
-        <p id="counter"></p>
+            <select id="regName"></select>
+
+            <label for="regFruit">Твой фрукт</label>
+
+            <select id="regFruit">
+                <option value="">Выбрать фрукт</option>
+                <option>🍎 Яблоко</option>
+                <option>🍐 Груша</option>
+                <option>🍊 Апельсин</option>
+                <option>🍓 Клубника</option>
+            </select>
+
+            <button onclick="registerGift()">
+                Зарегистрировать подарок
+            </button>
+
+            <p id="regMessage"></p>
+            <p id="regCounter"></p>
+
+        </section>
+
+        <!-- Этап 2: жеребьёвка -->
+
+        <section id="lottery" hidden>
+
+            <h2>Жеребьёвка</h2>
+
+            <p>Узнай, какой подарок тебе достался!</p>
+
+            <select id="drawName"></select>
+
+            <button id="drawButton" onclick="showGift()">
+                Узнать мой подарок
+            </button>
+
+            <p id="result"></p>
+
+            <button id="hideButton" onclick="hideGift()" hidden>
+                Скрыть результат
+            </button>
+
+            <p id="drawCounter"></p>
+
+        </section>
 
         <button class="reset" onclick="resetGame()">
-            Новая жеребьёвка
+            Начать заново
         </button>
+
     </div>
 
     <script src="script.js"></script>
